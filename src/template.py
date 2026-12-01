@@ -20,7 +20,7 @@ def parse(data: str):
 
 
 def main():
-    data: str = util.get(1, 2025)
+    data: str = util.get(1, 2026)
     # data = test_data
     input = parse(data)
     print(input)
