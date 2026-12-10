@@ -216,6 +216,54 @@ def dijkstra(start: T, neighbors: Callable[[T], Iterable[Tuple[T, float]]], is_g
     return came_from, ends, min_score
 
 
+def astar(
+        start: T,
+        neighbors: Callable[[T], Iterable[Tuple[T, float]]],
+        is_goal: Callable[[T], bool],
+        heuristic: Callable[[T], float],
+):
+    to_test = [(heuristic(start), 0., start)]
+    came_from = collections.defaultdict(set)
+    distances = {start: 0.}
+    ends = set()
+
+    min_score = None
+
+    while to_test:
+        estimate, score, current = heapq.heappop(to_test)
+
+        if score > distances[current]:
+            continue
+
+        if min_score is not None and estimate > min_score:
+            break
+
+        if is_goal(current):
+            if min_score is None:
+                min_score = score
+
+            if score == min_score:
+                ends.add(current)
+            continue
+
+        for neighbor, cost in neighbors(current):
+            distance = score + cost
+
+            if neighbor not in distances or distance < distances[neighbor]:
+                distances[neighbor] = distance
+                came_from[neighbor] = {current}
+
+                heapq.heappush(
+                    to_test,
+                    (distance + heuristic(neighbor), distance, neighbor)
+                )
+
+            elif distance == distances[neighbor]:
+                came_from[neighbor].add(current)
+
+    return came_from, ends, min_score
+
+
 def area(points: List[Tuple[int, int]], include_boundary: bool) -> int:
     total = 0
     for a, b in itertools.pairwise(points):
